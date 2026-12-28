@@ -652,12 +652,31 @@ private final class ToddlerCoderView: NSView {
         fill(logo, rgb(36, 45, 57))
         drawText("tiny codex", font: smallFont, color: normalCode, in: logo, alignment: .center, vertical: .center)
 
-        let title = CGRect(x: 212, y: 12, width: max(100, rect.width - 480), height: 28)
+        let title = CGRect(x: 212, y: 12, width: max(100, rect.width - 730), height: 28)
         drawText("workspace / little-coder", font: titleFont, color: normalCode, in: title)
 
         let mode = kioskMode ? "kid mode" : "debug windowed"
         let modeRect = CGRect(x: rect.maxX - 180, y: 14, width: 150, height: 24)
         drawText(mode, font: smallFont, color: softText, in: modeRect, alignment: .right)
+
+        drawExitHint(in: CGRect(x: modeRect.minX - 320, y: 9, width: 335, height: 32))
+    }
+
+    // Always visible so an adult can find the way out; fills up while the chord is held.
+    private func drawExitHint(in rect: CGRect) {
+        fill(rect, rgb(58, 46, 26))
+
+        if exitHoldProgress > 0 {
+            fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width * exitHoldProgress, height: rect.height), rgb(150, 98, 28))
+        }
+
+        stroke(rect, rgb(242, 191, 111))
+
+        let secondsLeft = max(1, Int(ceil(exitHoldSeconds * Double(1 - exitHoldProgress))))
+        let hint = exitHoldProgress > 0
+            ? "Keep holding... \(secondsLeft)"
+            : "To close: hold Control+Shift+Q for \(Int(exitHoldSeconds))s"
+        drawText(hint, font: smallFont, color: rgb(255, 226, 170), in: rect.insetBy(dx: 10, dy: 0), alignment: .center, vertical: .center)
     }
 
     private func drawSidebar(in rect: CGRect) {
@@ -961,13 +980,11 @@ private final class ToddlerCoderView: NSView {
 
         let left = "keys: \(keyCount)"
         let middle = "project: \(Self.projects[activeProjectIndex].name)"
-        let adultNote = exitHoldProgress > 0 ? "Exit hold: \(Int(exitHoldProgress * 100))%" : "Adults: hold Ctrl+Shift+Q 3s"
         let right = kioskMode ? "kid mode" : "debug windowed"
 
         drawText(left, font: smallFont, color: .white, in: CGRect(x: rect.minX + 18, y: rect.minY + 7, width: 130, height: rect.height - 8))
         drawText(middle, font: smallFont, color: .white, in: CGRect(x: rect.minX + 160, y: rect.minY + 7, width: max(80, rect.width - 690), height: rect.height - 8))
-        drawText(guardStatus, font: tinyFont, color: softText, in: CGRect(x: rect.maxX - 520, y: rect.minY + 9, width: 150, height: rect.height - 8), alignment: .right)
-        drawText(adultNote, font: tinyFont, color: softText, in: CGRect(x: rect.maxX - 360, y: rect.minY + 9, width: 200, height: rect.height - 8), alignment: .right)
+        drawText(guardStatus, font: tinyFont, color: softText, in: CGRect(x: rect.maxX - 360, y: rect.minY + 9, width: 200, height: rect.height - 8), alignment: .right)
         drawText(right, font: smallFont, color: .white, in: CGRect(x: rect.maxX - 150, y: rect.minY + 7, width: 130, height: rect.height - 8), alignment: .right)
     }
 
